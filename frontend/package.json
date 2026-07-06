@@ -1,0 +1,15 @@
+{
+  "name": "toxiscan-ai-frontend",
+  "version": "1.0.0",
+  "description": "Frontend static server for ToxiScan AI",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx -y http-server -p 3000"
+  },
+  "keywords": [
+    "toxiscan",
+    "frontend"
+  ],
+  "author": "Antigravity AI",
+  "license": "MIT"
+}

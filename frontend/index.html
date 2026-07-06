@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="ToxiScan AI - Deep Learning molecular safety screening tool powered by Graph Neural Networks (GNN). Predict toxicity and mutagenicity instantly from SMILES strings.">
+    <title>ToxiScan AI — Graph Neural Network Molecular Safety Screening</title>
+    <!-- Google Fonts: Inter and Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Background Interactive Particle/Graph Canvas -->
+    <canvas id="background-canvas"></canvas>
+
+    <!-- Floating Navigation Bar -->
+    <header class="app-header">
+        <div class="header-container">
+            <a href="#" class="logo">
+                <i class="fa-solid fa-circle-nodes logo-icon"></i>
+                <span class="logo-text">ToxiScan <span class="accent-text">AI</span></span>
+            </a>
+            <nav class="nav-links">
+                <a href="#hero">Home</a>
+                <a href="#predict-section">Analyze</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#about">About Model</a>
+            </nav>
+            <div class="header-actions">
+                <a href="#predict-section" class="btn-nav">Get Started</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-content">
+
+        <!-- Hero / Landing Section -->
+        <section id="hero" class="hero-section">
+            <div class="hero-content">
+                <div class="badge-container">
+                    <span class="hero-badge"><i class="fa-solid fa-flask-vial"></i> GNN-Powered Safety Screening</span>
+                </div>
+                <h1 class="hero-title">Predict Molecular Toxicity with Deep Learning</h1>
+                <p class="hero-tagline">ToxiScan AI leverages advanced Graph Neural Networks to analyze chemical SMILES structures, predicting toxicity and mutagenicity in seconds.</p>
+                <div class="hero-ctas">
+                    <a href="#predict-section" class="btn btn-primary">
+                        <i class="fa-solid fa-bolt"></i> Analyze a Molecule
+                    </a>
+                    <a href="#how-it-works" class="btn btn-secondary">
+                        Learn More <i class="fa-solid fa-chevron-right"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Prediction Panel (Main Feature) -->
+        <section id="predict-section" class="predict-section">
+            <div class="section-container">
+                <div class="glass-card prediction-card">
+                    <div class="card-header">
+                        <h2>Molecular Analysis Console</h2>
+                        <p class="subtitle">Submit a chemical structure in SMILES format for toxicological screening</p>
+                    </div>
+
+                    <form id="smiles-form" class="smiles-form" onsubmit="return false;">
+                        <div class="input-group">
+                            <label for="smiles-input" class="input-label">Enter SMILES String</label>
+                            <div class="input-wrapper">
+                                <i class="fa-solid fa-code input-icon"></i>
+                                <input 
+                                    type="text" 
+                                    id="smiles-input" 
+                                    placeholder="e.g. C1=CC=CC=C1 for Benzene" 
+                                    autocomplete="off" 
+                                    required
+                                >
+                            </div>
+                        </div>
+
+                        <!-- Quick Examples -->
+                        <div class="examples-container">
+                            <span class="examples-label">Try an example:</span>
+                            <div class="example-buttons">
+                                <button type="button" class="btn-example" id="example-benzene" data-smiles="C1=CC=CC=C1">Benzene</button>
+                                <button type="button" class="btn-example" id="example-caffeine" data-smiles="CN1C=NC2=C1C(=O)N(C(=O)N2C)C">Caffeine</button>
+                                <button type="button" class="btn-example" id="example-aspirin" data-smiles="CC(=O)OC1=CC=CC=C1C(=O)O">Aspirin</button>
+                                <button type="button" class="btn-example" id="example-ethanol" data-smiles="CCO">Ethanol</button>
+                                <button type="button" class="btn-example" id="example-nicotine" data-smiles="CN1CCCC1C2=CN=CC=C2">Nicotine</button>
+                            </div>
+                        </div>
+
+                        <!-- Analyze Button -->
+                        <button type="submit" id="analyze-btn" class="btn btn-primary btn-block">
+                            <span id="btn-text"><i class="fa-solid fa-magnifying-glass"></i> Analyze Molecule</span>
+                            <span id="btn-loader" class="hidden">
+                                <i class="fa-solid fa-circle-notch fa-spin"></i> Processing Molecular Graph...
+                            </span>
+                        </button>
+                    </form>
+
+                    <!-- Error Alert -->
+                    <div id="error-message" class="error-card hidden">
+                        <i class="fa-solid fa-circle-exclamation error-icon"></i>
+                        <span id="error-text">An error occurred during analysis.</span>
+                    </div>
+
+                    <!-- Results Card (Appears after submission) -->
+                    <div id="results-card" class="results-card hidden">
+                        <hr class="results-divider">
+                        
+                        <div class="results-header">
+                            <h3>Screening Assessment Results</h3>
+                            <div class="analyzed-smiles-container">
+                                <span class="smiles-tag-label">SMILES:</span>
+                                <code id="analyzed-smiles">C1=CC=CC=C1</code>
+                            </div>
+                        </div>
+
+                        <div class="results-grid">
+                            
+                            <!-- Graph Visualization -->
+                            <div class="visualization-panel">
+                                <div class="viz-header">
+                                    <span><i class="fa-solid fa-network-wired"></i> GNN Molecular Graph View</span>
+                                </div>
+                                <div class="viz-body">
+                                    <canvas id="molecule-canvas"></canvas>
+                                    <div id="graph-placeholder" class="hidden">
+                                        <i class="fa-solid fa-circle-nodes"></i>
+                                        <span>Graph projection unavailable</span>
+                                    </div>
+                                </div>
+                                <div class="viz-footer">
+                                    <span>Seeded 2D coordinate node projection</span>
+                                </div>
+                            </div>
+
+                            <!-- Metrics & Scores -->
+                            <div class="metrics-panel">
+                                <div class="metrics-row">
+                                    <!-- Toxicity Score -->
+                                    <div class="metric-card">
+                                        <div class="metric-info">
+                                            <span class="metric-name">Toxicity Risk</span>
+                                            <span id="toxicity-verdict" class="verdict-badge">Safe</span>
+                                        </div>
+                                        <div class="gauge-container">
+                                            <svg class="progress-ring" width="120" height="120">
+                                                <circle class="progress-ring__circle-bg" stroke="#101e38" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                                <circle id="toxicity-gauge" class="progress-ring__circle" stroke="#10b981" stroke-width="8" fill="transparent" r="50" cx="60" cy="60" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                                            </svg>
+                                            <div id="toxicity-score" class="gauge-value">0%</div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Mutagenicity Score -->
+                                    <div class="metric-card">
+                                        <div class="metric-info">
+                                            <span class="metric-name">Mutagenicity Risk</span>
+                                            <span id="mutagenicity-verdict" class="verdict-badge">Safe</span>
+                                        </div>
+                                        <div class="gauge-container">
+                                            <svg class="progress-ring" width="120" height="120">
+                                                <circle class="progress-ring__circle-bg" stroke="#101e38" stroke-width="8" fill="transparent" r="50" cx="60" cy="60"/>
+                                                <circle id="mutagenicity-gauge" class="progress-ring__circle" stroke="#10b981" stroke-width="8" fill="transparent" r="50" cx="60" cy="60" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                                            </svg>
+                                            <div id="mutagenicity-score" class="gauge-value">0%</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Status Badges Summary -->
+                                <div class="verdicts-summary">
+                                    <div class="verdict-pill-row">
+                                        <div class="verdict-item">
+                                            <span class="verdict-title">Organ Toxicity:</span>
+                                            <span id="toxicity-badge-label" class="verdict-pill safe-pill">Non-Toxic</span>
+                                        </div>
+                                        <div class="verdict-item">
+                                            <span class="verdict-title">DNA Mutagenicity:</span>
+                                            <span id="mutagenicity-badge-label" class="verdict-pill safe-pill">Non-Mutagenic</span>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="prediction-disclaimer">
+                                        <i class="fa-solid fa-triangle-exclamation"></i>
+                                        <span>For research use only. Not a substitute for regulatory testing.</span>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section id="how-it-works" class="how-it-works-section">
+            <div class="section-container">
+                <div class="section-header">
+                    <h2>Molecular Screening Pipeline</h2>
+                    <p class="subtitle">How our Multi-Task Graph Neural Network predicts chemical properties</p>
+                </div>
+                
+                <div class="pipeline-grid">
+                    <!-- Step 1 -->
+                    <div class="pipeline-step">
+                        <div class="step-num">01</div>
+                        <div class="step-icon-wrapper">
+                            <i class="fa-solid fa-keyboard"></i>
+                        </div>
+                        <h3>SMILES Input</h3>
+                        <p>The chemical compound structure is inputted as a SMILES string (Simplified Molecular Input Line Entry System), representing the molecular sequence representation.</p>
+                    </div>
+
+                    <!-- Connect Arrow (Desktop Only) -->
+                    <div class="pipeline-connector">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="pipeline-step">
+                        <div class="step-num">02</div>
+                        <div class="step-icon-wrapper">
+                            <i class="fa-solid fa-circle-nodes"></i>
+                        </div>
+                        <h3>Molecular Graph</h3>
+                        <p>The SMILES sequence is parsed and converted into a topological molecular graph. Atoms are represented as feature nodes, and chemical bonds as connecting edges.</p>
+                    </div>
+
+                    <!-- Connect Arrow (Desktop Only) -->
+                    <div class="pipeline-connector">
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="pipeline-step">
+                        <div class="step-num">03</div>
+                        <div class="step-icon-wrapper">
+                            <i class="fa-solid fa-brain"></i>
+                        </div>
+                        <h3>GNN Prediction</h3>
+                        <p>Our Multi-Task GNN performs multiple iterations of message-passing. Spatial features are aggregated to output simultaneous toxicity and mutagenicity probability scores.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About / Info Section -->
+        <section id="about" class="about-section">
+            <div class="section-container">
+                <div class="about-grid">
+                    <div class="about-text">
+                        <h2>Advanced Neural Architecture</h2>
+                        <p>ToxiScan AI utilizes a Multi-Task Graph Neural Network (GNN) trained on curated benchmark chemical screening databases. By operating directly on the molecular graph rather than manual feature keys, the GNN captures complex spatial structures and atom-atom influences.</p>
+                        
+                        <div class="model-tags">
+                            <span class="tag">Computational Toxicology</span>
+                            <span class="tag">Graph Neural Networks</span>
+                            <span class="tag">SMILES</span>
+                            <span class="tag">Multi-Task Learning</span>
+                            <span class="tag">Drug Safety</span>
+                        </div>
+                    </div>
+
+                    <div class="about-metrics">
+                        <h3>Model Performance Metrics</h3>
+                        <p class="metrics-desc">Validations evaluated on unseen test validation holdouts from Tox21 and Ames mutagenicity datasets.</p>
+                        
+                        <div class="performance-cards">
+                            <div class="perf-card">
+                                <span class="perf-value">0.7853</span>
+                                <span class="perf-label">Toxicity ROC-AUC</span>
+                                <div class="perf-bar-wrapper">
+                                    <div class="perf-bar" style="width: 78.53%;"></div>
+                                </div>
+                            </div>
+                            <div class="perf-card">
+                                <span class="perf-value">0.7297</span>
+                                <span class="perf-label">Mutagenicity ROC-AUC</span>
+                                <div class="perf-bar-wrapper">
+                                    <div class="perf-bar" style="width: 72.97%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+        <div class="footer-container">
+            <div class="footer-left">
+                <p>&copy; 2026 ToxiScan AI Project. For academic and research screening purposes.</p>
+            </div>
+            <div class="footer-right">
+                <span class="api-status-badge"><span class="status-dot"></span> Backend Connection: <span id="api-status-text">Checking...</span></span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Custom scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
